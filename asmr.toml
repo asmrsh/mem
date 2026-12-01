@@ -1,14 +1,14 @@
 [package]
-name = "asm-mem"
-version = "0.2.0"
+name = "mem"
+version = "0.3.0"
 kind = "lib"
 arch = ["x86_64"]
 os = ["linux", "none"]
 abi = "sysv"
 assembler = "gas"
-symbol_prefix = "asm_mem_"
+symbol_prefix = "mem_"
 license = "MIT"
-repository = "https://github.com/asmrsh/asm-mem"
+repository = "https://github.com/asmrsh/mem"
 description = "Zero-dependency freestanding x86_64 memory, C-string, and integer formatting primitives"
 
 [dependencies]

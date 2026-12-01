@@ -2,17 +2,17 @@
 .ifndef ASMR_API_INC
 .equ ASMR_API_INC, 1
 
-.extern asm_mem_strlen               # in: rdi | clobber: rax | ret: rax
-.extern asm_mem_memcpy               # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi | ret: rax
-.extern asm_mem_memset               # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi, r8 | ret: rax
-.extern asm_mem_memcmp               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi | ret: rax
-.extern asm_mem_streq                # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
-.extern asm_mem_starts_with          # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
-.extern asm_mem_ends_with            # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
-.extern asm_mem_contains_ci          # in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
-.extern asm_mem_strcpy               # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
-.extern asm_mem_strcat               # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
-.extern asm_mem_u64_to_dec           # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8 | ret: rax
-.extern asm_mem_dec_to_u64           # in: rdi | clobber: rax, rcx, rdi | ret: rax
+.extern mem_strlen               # in: rdi | clobber: rax | ret: rax
+.extern mem_memcpy               # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern mem_memset               # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi, r8 | ret: rax
+.extern mem_memcmp               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi | ret: rax
+.extern mem_streq                # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern mem_starts_with          # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern mem_ends_with            # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
+.extern mem_contains_ci          # in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
+.extern mem_strcpy               # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
+.extern mem_strcat               # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
+.extern mem_u64_to_dec           # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8 | ret: rax
+.extern mem_dec_to_u64           # in: rdi | clobber: rax, rcx, rdi | ret: rax
 
 .endif

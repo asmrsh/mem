@@ -1,13 +1,13 @@
-# asm-mem/mem.inc — Freestanding x86_64 memory, string & integer primitives (GAS, zero libc, zero syscalls)
-# Namespace prefix: asm_mem_
+# mem/mem.inc — Freestanding x86_64 memory, string & integer primitives (GAS, zero libc, zero syscalls)
+# Namespace prefix: mem_
 
-.ifndef ASM_MEM_INC
-.equ ASM_MEM_INC, 1
+.ifndef MEM_INC
+.equ MEM_INC, 1
 
 # rdi = const char *s -> rax = length
-.section .text.asm_mem_strlen,"axG",@progbits,asm_mem_strlen,comdat
-.globl asm_mem_strlen
-asm_mem_strlen:
+.section .text.mem_strlen,"axG",@progbits,mem_strlen,comdat
+.globl mem_strlen
+mem_strlen:
     xorq %rax, %rax
 1:
     cmpb $0, (%rdi,%rax,1)
@@ -18,18 +18,18 @@ asm_mem_strlen:
     ret
 
 # rdi = dst, rsi = src, rdx = n -> rax = dst
-.section .text.asm_mem_memcpy,"axG",@progbits,asm_mem_memcpy,comdat
-.globl asm_mem_memcpy
-asm_mem_memcpy:
+.section .text.mem_memcpy,"axG",@progbits,mem_memcpy,comdat
+.globl mem_memcpy
+mem_memcpy:
     movq %rdi, %rax
     movq %rdx, %rcx
     rep  movsb
     ret
 
 # rdi = dst, rsi = byte, rdx = n -> rax = dst
-.section .text.asm_mem_memset,"axG",@progbits,asm_mem_memset,comdat
-.globl asm_mem_memset
-asm_mem_memset:
+.section .text.mem_memset,"axG",@progbits,mem_memset,comdat
+.globl mem_memset
+mem_memset:
     movq %rdi, %r8
     movq %rsi, %rax
     movq %rdx, %rcx
@@ -38,9 +38,9 @@ asm_mem_memset:
     ret
 
 # rdi = a, rsi = b, rdx = n -> rax = 0 if equal, else (a[i] - b[i])
-.section .text.asm_mem_memcmp,"axG",@progbits,asm_mem_memcmp,comdat
-.globl asm_mem_memcmp
-asm_mem_memcmp:
+.section .text.mem_memcmp,"axG",@progbits,mem_memcmp,comdat
+.globl mem_memcmp
+mem_memcmp:
     xorq %rax, %rax
     testq %rdx, %rdx
     jz   2f
@@ -58,9 +58,9 @@ asm_mem_memcmp:
     ret
 
 # rdi = a, rsi = b -> rax = 1 if equal else 0
-.section .text.asm_mem_streq,"axG",@progbits,asm_mem_streq,comdat
-.globl asm_mem_streq
-asm_mem_streq:
+.section .text.mem_streq,"axG",@progbits,mem_streq,comdat
+.globl mem_streq
+mem_streq:
 1:
     movzbl (%rdi), %eax
     movzbl (%rsi), %ecx
@@ -79,9 +79,9 @@ asm_mem_streq:
     ret
 
 # rdi = s, rsi = prefix -> rax = 1 if s starts with prefix else 0
-.section .text.asm_mem_starts_with,"axG",@progbits,asm_mem_starts_with,comdat
-.globl asm_mem_starts_with
-asm_mem_starts_with:
+.section .text.mem_starts_with,"axG",@progbits,mem_starts_with,comdat
+.globl mem_starts_with
+mem_starts_with:
 1:
     movzbl (%rsi), %ecx
     testl  %ecx, %ecx
@@ -100,9 +100,9 @@ asm_mem_starts_with:
     ret
 
 # rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
-.section .text.asm_mem_ends_with,"axG",@progbits,asm_mem_ends_with,comdat
-.globl asm_mem_ends_with
-asm_mem_ends_with:
+.section .text.mem_ends_with,"axG",@progbits,mem_ends_with,comdat
+.globl mem_ends_with
+mem_ends_with:
     movq %rdi, %r8
     movq %rsi, %r9
     xorq %rcx, %rcx
@@ -124,15 +124,15 @@ asm_mem_ends_with:
     subq %rdx, %rcx
     leaq (%r8,%rcx,1), %rdi
     movq %r9, %rsi
-    jmp  asm_mem_streq
+    jmp  mem_streq
 6:
     xorl %eax, %eax
     ret
 
 # rdi = haystack, rsi = needle -> rax = 1 if case-insensitive substring match else 0
-.section .text.asm_mem_contains_ci,"axG",@progbits,asm_mem_contains_ci,comdat
-.globl asm_mem_contains_ci
-asm_mem_contains_ci:
+.section .text.mem_contains_ci,"axG",@progbits,mem_contains_ci,comdat
+.globl mem_contains_ci
+mem_contains_ci:
     cmpb $0, (%rsi)
     je   5f
 1:
@@ -175,9 +175,9 @@ asm_mem_contains_ci:
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
-.section .text.asm_mem_strcpy,"axG",@progbits,asm_mem_strcpy,comdat
-.globl asm_mem_strcpy
-asm_mem_strcpy:
+.section .text.mem_strcpy,"axG",@progbits,mem_strcpy,comdat
+.globl mem_strcpy
+mem_strcpy:
 1:
     movb (%rsi), %al
     movb %al, (%rdi)
@@ -191,9 +191,9 @@ asm_mem_strcpy:
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
-.section .text.asm_mem_strcat,"axG",@progbits,asm_mem_strcat,comdat
-.globl asm_mem_strcat
-asm_mem_strcat:
+.section .text.mem_strcat,"axG",@progbits,mem_strcat,comdat
+.globl mem_strcat
+mem_strcat:
 1:
     cmpb $0, (%rdi)
     je   2f
@@ -212,9 +212,9 @@ asm_mem_strcat:
     ret
 
 # rdi = u64 value, rsi = out_buf (at least 21 bytes) -> rax = length (NUL terminated)
-.section .text.asm_mem_u64_to_dec,"axG",@progbits,asm_mem_u64_to_dec,comdat
-.globl asm_mem_u64_to_dec
-asm_mem_u64_to_dec:
+.section .text.mem_u64_to_dec,"axG",@progbits,mem_u64_to_dec,comdat
+.globl mem_u64_to_dec
+mem_u64_to_dec:
     pushq %rbx
     subq  $32, %rsp
     movq  %rdi, %rax
@@ -248,9 +248,9 @@ asm_mem_u64_to_dec:
     ret
 
 # rdi = const char *s -> rax = parsed unsigned decimal u64
-.section .text.asm_mem_dec_to_u64,"axG",@progbits,asm_mem_dec_to_u64,comdat
-.globl asm_mem_dec_to_u64
-asm_mem_dec_to_u64:
+.section .text.mem_dec_to_u64,"axG",@progbits,mem_dec_to_u64,comdat
+.globl mem_dec_to_u64
+mem_dec_to_u64:
     xorq %rax, %rax
 1:
     movzbl (%rdi), %ecx
