@@ -99,6 +99,36 @@ asm_mem_starts_with:
     movl   $1, %eax
     ret
 
+# rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
+.section .text.asm_mem_ends_with,"axG",@progbits,asm_mem_ends_with,comdat
+.globl asm_mem_ends_with
+asm_mem_ends_with:
+    movq %rdi, %r8
+    movq %rsi, %r9
+    xorq %rcx, %rcx
+1:
+    cmpb $0, (%r8,%rcx,1)
+    je   2f
+    incq %rcx
+    jmp  1b
+2:
+    xorq %rdx, %rdx
+3:
+    cmpb $0, (%r9,%rdx,1)
+    je   4f
+    incq %rdx
+    jmp  3b
+4:
+    cmpq %rdx, %rcx
+    jb   6f
+    subq %rdx, %rcx
+    leaq (%r8,%rcx,1), %rdi
+    movq %r9, %rsi
+    jmp  asm_mem_streq
+6:
+    xorl %eax, %eax
+    ret
+
 # rdi = haystack, rsi = needle -> rax = 1 if case-insensitive substring match else 0
 .section .text.asm_mem_contains_ci,"axG",@progbits,asm_mem_contains_ci,comdat
 .globl asm_mem_contains_ci

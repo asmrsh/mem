@@ -8,6 +8,7 @@
 .extern asm_mem_memcmp               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi | ret: rax
 .extern asm_mem_streq                # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
 .extern asm_mem_starts_with          # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern asm_mem_ends_with            # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
 .extern asm_mem_contains_ci          # in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
 .extern asm_mem_strcpy               # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
 .extern asm_mem_strcat               # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax

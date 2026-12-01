@@ -1,6 +1,6 @@
 [package]
 name = "asm-mem"
-version = "0.1.0"
+version = "0.2.0"
 kind = "lib"
 arch = ["x86_64"]
 os = ["linux", "none"]
