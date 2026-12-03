@@ -1,6 +1,6 @@
 [package]
 name = "mem"
-version = "0.3.0"
+version = "0.3.1"
 kind = "lib"
 arch = ["x86_64"]
 os = ["linux", "none"]
@@ -13,3 +13,6 @@ description = "Zero-dependency freestanding x86_64 memory, C-string, and integer
 
 [dependencies]
 gas-macros = "^0.1.2"
+
+[reuse]
+bundle = true
