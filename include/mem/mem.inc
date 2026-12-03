@@ -4,8 +4,10 @@
 .ifndef MEM_INC
 .equ MEM_INC, 1
 
+.include "gas-macros/elf.inc"
+
 # rdi = const char *s -> rax = length
-.section .text.mem_strlen,"axG",@progbits,mem_strlen,comdat
+.gas_comdat mem_strlen
 .globl mem_strlen
 mem_strlen:
     xorq %rax, %rax
@@ -18,7 +20,7 @@ mem_strlen:
     ret
 
 # rdi = dst, rsi = src, rdx = n -> rax = dst
-.section .text.mem_memcpy,"axG",@progbits,mem_memcpy,comdat
+.gas_comdat mem_memcpy
 .globl mem_memcpy
 mem_memcpy:
     movq %rdi, %rax
@@ -27,7 +29,7 @@ mem_memcpy:
     ret
 
 # rdi = dst, rsi = byte, rdx = n -> rax = dst
-.section .text.mem_memset,"axG",@progbits,mem_memset,comdat
+.gas_comdat mem_memset
 .globl mem_memset
 mem_memset:
     movq %rdi, %r8
@@ -38,7 +40,7 @@ mem_memset:
     ret
 
 # rdi = a, rsi = b, rdx = n -> rax = 0 if equal, else (a[i] - b[i])
-.section .text.mem_memcmp,"axG",@progbits,mem_memcmp,comdat
+.gas_comdat mem_memcmp
 .globl mem_memcmp
 mem_memcmp:
     xorq %rax, %rax
@@ -58,7 +60,7 @@ mem_memcmp:
     ret
 
 # rdi = a, rsi = b -> rax = 1 if equal else 0
-.section .text.mem_streq,"axG",@progbits,mem_streq,comdat
+.gas_comdat mem_streq
 .globl mem_streq
 mem_streq:
 1:
@@ -79,7 +81,7 @@ mem_streq:
     ret
 
 # rdi = s, rsi = prefix -> rax = 1 if s starts with prefix else 0
-.section .text.mem_starts_with,"axG",@progbits,mem_starts_with,comdat
+.gas_comdat mem_starts_with
 .globl mem_starts_with
 mem_starts_with:
 1:
@@ -100,7 +102,7 @@ mem_starts_with:
     ret
 
 # rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
-.section .text.mem_ends_with,"axG",@progbits,mem_ends_with,comdat
+.gas_comdat mem_ends_with
 .globl mem_ends_with
 mem_ends_with:
     movq %rdi, %r8
@@ -130,7 +132,7 @@ mem_ends_with:
     ret
 
 # rdi = haystack, rsi = needle -> rax = 1 if case-insensitive substring match else 0
-.section .text.mem_contains_ci,"axG",@progbits,mem_contains_ci,comdat
+.gas_comdat mem_contains_ci
 .globl mem_contains_ci
 mem_contains_ci:
     cmpb $0, (%rsi)
@@ -175,7 +177,7 @@ mem_contains_ci:
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
-.section .text.mem_strcpy,"axG",@progbits,mem_strcpy,comdat
+.gas_comdat mem_strcpy
 .globl mem_strcpy
 mem_strcpy:
 1:
@@ -191,7 +193,7 @@ mem_strcpy:
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
-.section .text.mem_strcat,"axG",@progbits,mem_strcat,comdat
+.gas_comdat mem_strcat
 .globl mem_strcat
 mem_strcat:
 1:
@@ -212,7 +214,7 @@ mem_strcat:
     ret
 
 # rdi = u64 value, rsi = out_buf (at least 21 bytes) -> rax = length (NUL terminated)
-.section .text.mem_u64_to_dec,"axG",@progbits,mem_u64_to_dec,comdat
+.gas_comdat mem_u64_to_dec
 .globl mem_u64_to_dec
 mem_u64_to_dec:
     pushq %rbx
@@ -248,7 +250,7 @@ mem_u64_to_dec:
     ret
 
 # rdi = const char *s -> rax = parsed unsigned decimal u64
-.section .text.mem_dec_to_u64,"axG",@progbits,mem_dec_to_u64,comdat
+.gas_comdat mem_dec_to_u64
 .globl mem_dec_to_u64
 mem_dec_to_u64:
     xorq %rax, %rax
