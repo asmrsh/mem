@@ -20,16 +20,17 @@
     mem_scan_to_nul "(\ptr,\len,1)", \len
 .endm
 
+.globl mem_strlen, mem_memcpy, mem_memset, mem_memcmp, mem_streq, mem_starts_with
+.globl mem_ends_with, mem_contains_ci, mem_strcpy, mem_strcat, mem_u64_to_dec, mem_dec_to_u64
+
 # rdi = const char *s -> rax = length
 .gas_comdat mem_strlen
-.globl mem_strlen
 mem_strlen:
     mem_count_bytes %rdi, %rax
     ret
 
 # rdi = dst, rsi = src, rdx = n -> rax = dst
 .gas_comdat mem_memcpy
-.globl mem_memcpy
 mem_memcpy:
     movq %rdi, %rax
     movq %rdx, %rcx
@@ -38,7 +39,6 @@ mem_memcpy:
 
 # rdi = dst, rsi = byte, rdx = n -> rax = dst
 .gas_comdat mem_memset
-.globl mem_memset
 mem_memset:
     movq %rdi, %r8
     movq %rsi, %rax
@@ -49,7 +49,6 @@ mem_memset:
 
 # rdi = a, rsi = b, rdx = n -> rax = 0 if equal, else (a[i] - b[i])
 .gas_comdat mem_memcmp
-.globl mem_memcmp
 mem_memcmp:
     xorq %rax, %rax
     testq %rdx, %rdx
@@ -79,7 +78,6 @@ mem_memcmp:
 .endm
 
 .gas_comdat mem_streq
-.globl mem_streq
 mem_streq: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
 1:
     movzbl (%rdi), %eax
@@ -92,7 +90,6 @@ mem_streq: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
     ret
 
 .gas_comdat mem_starts_with
-.globl mem_starts_with
 mem_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
 1:
     movzbl (%rsi), %ecx
@@ -108,7 +105,6 @@ mem_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: r
 
 # rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
 .gas_comdat mem_ends_with
-.globl mem_ends_with
 mem_ends_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
     mem_count_bytes %rdi, %rcx
     mem_count_bytes %rsi, %rdx
@@ -123,7 +119,6 @@ mem_ends_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, 
 
 # rdi = haystack, rsi = needle -> rax = 1 if case-insensitive substring match else 0
 .gas_comdat mem_contains_ci
-.globl mem_contains_ci
 mem_contains_ci: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
     cmpb $0, (%rsi)
     je   5f
@@ -180,14 +175,12 @@ mem_contains_ci: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
 .gas_comdat mem_strcpy
-.globl mem_strcpy
 mem_strcpy: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
     mem_copy_cstr
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
 .gas_comdat mem_strcat
-.globl mem_strcat
 mem_strcat: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
     mem_scan_to_nul (%rdi), %rdi
     mem_copy_cstr
@@ -198,7 +191,6 @@ mem_strcat: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
 
 # rdi = u64 value, rsi = out_buf (at least 21 bytes) -> rax = length (NUL terminated)
 .gas_comdat mem_u64_to_dec
-.globl mem_u64_to_dec
 mem_u64_to_dec:
     pushq %rbx
     subq  $32, %rsp
@@ -227,7 +219,6 @@ mem_u64_to_dec:
 
 # rdi = const char *s -> rax = parsed unsigned decimal u64
 .gas_comdat mem_dec_to_u64
-.globl mem_dec_to_u64
 mem_dec_to_u64:
     xorq %rax, %rax
 1:
