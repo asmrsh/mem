@@ -63,10 +63,20 @@ mem_memcmp:
     movslq %eax, %rax
     ret
 
-# rdi = a, rsi = b -> rax = 1 if equal else 0
+.macro mem_match_next
+    incq   %rdi
+    incq   %rsi
+    jmp    1b
+2:
+    xorl   %eax, %eax
+    ret
+3:
+    movl   $1, %eax
+.endm
+
 .gas_comdat mem_streq
 .globl mem_streq
-mem_streq:
+mem_streq: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
 1:
     movzbl (%rdi), %eax
     movzbl (%rsi), %ecx
@@ -74,20 +84,12 @@ mem_streq:
     jne    2f
     testl  %eax, %eax
     jz     3f
-    incq   %rdi
-    incq   %rsi
-    jmp    1b
-2:
-    xorl   %eax, %eax
-    ret
-3:
-    movl   $1, %eax
+    mem_match_next
     ret
 
-# rdi = s, rsi = prefix -> rax = 1 if s starts with prefix else 0
 .gas_comdat mem_starts_with
 .globl mem_starts_with
-mem_starts_with:
+mem_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
 1:
     movzbl (%rsi), %ecx
     testl  %ecx, %ecx
@@ -95,15 +97,10 @@ mem_starts_with:
     movzbl (%rdi), %eax
     cmpl   %ecx, %eax
     jne    2f
-    incq   %rdi
-    incq   %rsi
-    jmp    1b
-2:
-    xorl   %eax, %eax
+    mem_match_next
     ret
-3:
-    movl   $1, %eax
-    ret
+
+.purgem mem_match_next
 
 # rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
 .gas_comdat mem_ends_with
