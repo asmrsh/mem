@@ -108,7 +108,7 @@ mem_starts_with:
 # rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
 .gas_comdat mem_ends_with
 .globl mem_ends_with
-mem_ends_with:
+mem_ends_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
     movq %rdi, %r8
     movq %rsi, %r9
     mem_count_bytes %r8, %rcx
@@ -126,7 +126,7 @@ mem_ends_with:
 # rdi = haystack, rsi = needle -> rax = 1 if case-insensitive substring match else 0
 .gas_comdat mem_contains_ci
 .globl mem_contains_ci
-mem_contains_ci:
+mem_contains_ci: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
     cmpb $0, (%rsi)
     je   5f
 1:
@@ -183,14 +183,14 @@ mem_contains_ci:
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
 .gas_comdat mem_strcpy
 .globl mem_strcpy
-mem_strcpy:
+mem_strcpy: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
     mem_copy_cstr
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
 .gas_comdat mem_strcat
 .globl mem_strcat
-mem_strcat:
+mem_strcat: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
 1:
     cmpb $0, (%rdi)
     je   2f
