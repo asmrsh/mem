@@ -6,14 +6,18 @@
 
 .include "gas-macros/elf.inc"
 
+.macro mem_scan_to_nul address, cursor
+1:
+    cmpb $0, \address
+    je   2f
+    incq \cursor
+    jmp  1b
+2:
+.endm
+
 .macro mem_count_bytes ptr, len
     xorq \len, \len
-.Lmem_count_\@:
-    cmpb $0, (\ptr,\len,1)
-    je   .Lmem_count_end_\@
-    incq \len
-    jmp  .Lmem_count_\@
-.Lmem_count_end_\@:
+    mem_scan_to_nul "(\ptr,\len,1)", \len
 .endm
 
 # rdi = const char *s -> rax = length
@@ -106,15 +110,12 @@ mem_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: r
 .gas_comdat mem_ends_with
 .globl mem_ends_with
 mem_ends_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
-    movq %rdi, %r8
-    movq %rsi, %r9
-    mem_count_bytes %r8, %rcx
-    mem_count_bytes %r9, %rdx
+    mem_count_bytes %rdi, %rcx
+    mem_count_bytes %rsi, %rdx
     cmpq %rdx, %rcx
     jb   6f
     subq %rdx, %rcx
-    leaq (%r8,%rcx,1), %rdi
-    movq %r9, %rsi
+    leaq (%rdi,%rcx,1), %rdi
     jmp  mem_streq
 6:
     xorl %eax, %eax
@@ -188,16 +189,12 @@ mem_strcpy: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
 .gas_comdat mem_strcat
 .globl mem_strcat
 mem_strcat: # asmr-api: in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
-1:
-    cmpb $0, (%rdi)
-    je   2f
-    incq %rdi
-    jmp  1b
-2:
+    mem_scan_to_nul (%rdi), %rdi
     mem_copy_cstr
     ret
 
 .purgem mem_copy_cstr
+.purgem mem_scan_to_nul
 
 # rdi = u64 value, rsi = out_buf (at least 21 bytes) -> rax = length (NUL terminated)
 .gas_comdat mem_u64_to_dec
