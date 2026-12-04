@@ -12,7 +12,12 @@ repository = "https://github.com/asmrsh/mem"
 description = "Zero-dependency freestanding x86_64 memory, C-string, and integer formatting primitives"
 
 [dependencies]
-gas-macros = "^0.1.2"
+
+[release.dependencies]
+gas-macros = "0.1.9"
 
 [reuse]
 bundle = true
+
+[reuse.includes]
+"gas-macros/elf.inc" = [".gas_comdat"]
