@@ -6,17 +6,21 @@
 
 .include "gas-macros/elf.inc"
 
+.macro mem_count_bytes ptr, len
+    xorq \len, \len
+.Lmem_count_\@:
+    cmpb $0, (\ptr,\len,1)
+    je   .Lmem_count_end_\@
+    incq \len
+    jmp  .Lmem_count_\@
+.Lmem_count_end_\@:
+.endm
+
 # rdi = const char *s -> rax = length
 .gas_comdat mem_strlen
 .globl mem_strlen
 mem_strlen:
-    xorq %rax, %rax
-1:
-    cmpb $0, (%rdi,%rax,1)
-    je   2f
-    incq %rax
-    jmp  1b
-2:
+    mem_count_bytes %rdi, %rax
     ret
 
 # rdi = dst, rsi = src, rdx = n -> rax = dst
@@ -107,20 +111,8 @@ mem_starts_with:
 mem_ends_with:
     movq %rdi, %r8
     movq %rsi, %r9
-    xorq %rcx, %rcx
-1:
-    cmpb $0, (%r8,%rcx,1)
-    je   2f
-    incq %rcx
-    jmp  1b
-2:
-    xorq %rdx, %rdx
-3:
-    cmpb $0, (%r9,%rdx,1)
-    je   4f
-    incq %rdx
-    jmp  3b
-4:
+    mem_count_bytes %r8, %rcx
+    mem_count_bytes %r9, %rdx
     cmpq %rdx, %rcx
     jb   6f
     subq %rdx, %rcx
@@ -149,18 +141,14 @@ mem_contains_ci:
     movzbl (%r8), %eax
     testl  %eax, %eax
     jz     4f
-    cmpl   $'A', %eax
-    jl     21f
-    cmpl   $'Z', %eax
-    jg     21f
-    addl   $32, %eax
+    .irp byte, %eax, %ecx
+        cmpl   $'A', \byte
+        jl     21f
+        cmpl   $'Z', \byte
+        jg     21f
+        addl   $32, \byte
 21:
-    cmpl   $'A', %ecx
-    jl     22f
-    cmpl   $'Z', %ecx
-    jg     22f
-    addl   $32, %ecx
-22:
+    .endr
     cmpl   %ecx, %eax
     jne    3f
     incq   %r8
@@ -176,10 +164,10 @@ mem_contains_ci:
     movl   $1, %eax
     ret
 
-# rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
-.gas_comdat mem_strcpy
-.globl mem_strcpy
-mem_strcpy:
+.purgem mem_count_bytes
+
+# Uses the rdi/rsi cursors and leaves the destination terminator in rax.
+.macro mem_copy_cstr
 1:
     movb (%rsi), %al
     movb %al, (%rdi)
@@ -190,6 +178,13 @@ mem_strcpy:
     jmp  1b
 2:
     movq %rdi, %rax
+.endm
+
+# rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
+.gas_comdat mem_strcpy
+.globl mem_strcpy
+mem_strcpy:
+    mem_copy_cstr
     ret
 
 # rdi = dst, rsi = src -> rax = ptr to NUL terminator of dst
@@ -202,16 +197,10 @@ mem_strcat:
     incq %rdi
     jmp  1b
 2:
-    movb (%rsi), %al
-    movb %al, (%rdi)
-    testb %al, %al
-    jz   3f
-    incq %rdi
-    incq %rsi
-    jmp  2b
-3:
-    movq %rdi, %rax
+    mem_copy_cstr
     ret
+
+.purgem mem_copy_cstr
 
 # rdi = u64 value, rsi = out_buf (at least 21 bytes) -> rax = length (NUL terminated)
 .gas_comdat mem_u64_to_dec
