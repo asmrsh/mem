@@ -213,12 +213,6 @@ mem_u64_to_dec:
     movb  $0, (%r8)
     xorq  %rcx, %rcx
     movq  $10, %rbx
-    testq %rax, %rax
-    jnz   1f
-    decq  %r8
-    movb  $'0', (%r8)
-    incq  %rcx
-    jmp   2f
 1:
     xorq  %rdx, %rdx
     divq  %rbx
@@ -228,7 +222,6 @@ mem_u64_to_dec:
     incq  %rcx
     testq %rax, %rax
     jnz   1b
-2:
     movq  %rcx, %rax
     movq  %rsi, %rdi
     movq  %r8, %rsi
