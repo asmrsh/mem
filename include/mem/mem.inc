@@ -21,7 +21,7 @@
 .endm
 
 .globl mem_strlen, mem_memcpy, mem_memset, mem_memcmp, mem_streq, mem_starts_with
-.globl mem_ends_with, mem_contains_ci, mem_strcpy, mem_strcat, mem_u64_to_dec, mem_dec_to_u64
+.globl mem_skip_prefix, mem_ends_with, mem_contains_ci, mem_strcpy, mem_strcat, mem_u64_to_dec, mem_dec_to_u64
 
 # rdi = const char *s -> rax = length
 .gas_comdat mem_strlen
@@ -90,6 +90,7 @@ mem_streq: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
     ret
 
 .gas_comdat mem_starts_with
+# On a match, %rdi points just past the prefix for mem_skip_prefix.
 mem_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
 1:
     movzbl (%rsi), %ecx
@@ -102,6 +103,17 @@ mem_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: r
     ret
 
 .purgem mem_match_next
+
+# rdi = NUL-terminated string, rsi = NUL-terminated prefix.
+# Return the byte after the prefix, or NULL on mismatch.
+.gas_comdat mem_skip_prefix
+mem_skip_prefix: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+    subq $8, %rsp
+    call mem_starts_with
+    addq $8, %rsp
+    testl %eax, %eax
+    cmovne %rdi, %rax
+    ret
 
 # rdi = s, rsi = suffix -> rax = 1 if s ends with suffix else 0
 .gas_comdat mem_ends_with

@@ -18,6 +18,7 @@ asmr add mem
 - `mem_memcmp(rdi=a, rsi=b, rdx=n) -> rax=0 if equal, <0 or >0`
 - `mem_streq(rdi=a, rsi=b) -> rax=1 if equal else 0`
 - `mem_starts_with(rdi=s, rsi=prefix) -> rax=1 else 0`
+- `mem_skip_prefix(rdi=s, rsi=prefix) -> rax=pointer after prefix, or 0 on mismatch` (0.3.2 development)
 - `mem_contains_ci(rdi=haystack, rsi=needle) -> rax=1 else 0`
 - `mem_strcpy(rdi=dst, rsi=src) -> rax=ptr to NUL`
 - `mem_strcat(rdi=dst, rsi=src) -> rax=ptr to NUL`
